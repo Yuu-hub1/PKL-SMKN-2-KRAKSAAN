@@ -7,7 +7,7 @@ use App\Http\Controllers\PemetaanPklController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Auth\LoginController;
 
-// Halaman Landing Page Utama (Terbuka untuk siapa saja)
+// Halaman Landing Page Utama
 Route::get('/', function () {
     return view('welcome');
 });
@@ -24,31 +24,17 @@ Route::middleware(['auth'])->group(function () {
     // Tombol Keluar Sistem
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    /**
-     * ==========================================
-     * 1. HAK AKSES KHUSUS SISWA
-     * ==========================================
-     */
-    Route::resource('pengajuan-pkl', PengajuanPklController::class)->middleware('role:siswa');
+    // 1. SISWA
+    Route::resource('pengajuan-pkl', PengajuanPklController::class);
 
+    // 2. GURU
+    Route::get('guru/validasi-pengajuan', [PemetaanPklController::class, 'validasi'])->name('guru.validasi');
+    Route::resource('pemetaan-pkl', PemetaanPklController::class);
 
-    /**
-     * ==========================================
-     * 2. HAK AKSES KHUSUS GURU
-     * ==========================================
-     */
-    Route::get('guru/validasi-pengajuan', [PemetaanPklController::class, 'validasi'])->name('guru.validasi')->middleware('role:guru');
-    Route::resource('pemetaan-pkl', PemetaanPklController::class)->middleware('role:guru');
-
-
-    /**
-     * ==========================================
-     * 3. HAK AKSES KHUSUS ADMIN
-     * ==========================================
-     */
-    Route::resource('users', UserController::class)->middleware('role:admin');
-    Route::resource('tempat-pkl', TempatPklController::class)->middleware('role:admin');
-    Route::get('pantau-pengajuan', [TempatPklController::class, 'pantauPengajuan'])->name('admin.pantau')->middleware('role:admin');
-    Route::get('cetak-pemetaan', [TempatPklController::class, 'cetakPemetaan'])->name('admin.cetak')->middleware('role:admin');
+    // 3. ADMIN
+    Route::resource('users', UserController::class);
+    Route::resource('tempat-pkl', TempatPklController::class);
+    Route::get('pantau-pengajuan', [TempatPklController::class, 'pantauPengajuan'])->name('admin.pantau');
+    Route::get('cetak-pemetaan', [TempatPklController::class, 'cetakPemetaan'])->name('admin.cetak');
 
 });
